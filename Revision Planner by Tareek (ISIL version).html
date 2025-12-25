@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <title>Revision Planner by Tareek</title>
+    <style>
+        :root {
+            --color-primary: #208090;
+            --color-primary-hover: #1a6470;
+            --color-primary-light: rgba(32, 128, 144, 0.1);
+            --color-danger: #c01530;
+            --color-danger-light: rgba(192, 21, 48, 0.1);
+            --color-warning: #a84b2f;
+            --color-warning-light: rgba(168, 75, 47, 0.1);
+            --color-info: #626c71;
+            --color-info-light: rgba(98, 108, 113, 0.1);
+            --color-bg: #fcfcf9;
+            --color-surface: #ffffff;
+            --color-border: rgba(94, 82, 64, 0.15);
+            --color-text: #134252;
+            --color-text-secondary: #626c71;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            
+            --color-os2: #c01530;
+            --color-comp: #e67e22;
+            --color-gl: #27ae60;
+            --color-ihm: #3498db;
+            --color-pl: #9b59b6;
+            --color-proba: #1abc9c;
+            --color-econ: #f39c12;
+        }
+
+        /* Dark Mode Colors */
+        [data-theme="dark"] {
+            --color-primary: #32b4c6;
+            --color-primary-hover: #2a9aac;
+            --color-primary-light: rgba(50, 180, 198, 0.15);
+            --color-danger: #ff6b7a;
+            --color-danger-light: rgba(255, 107, 122, 0.15);
+            --color-warning: #ffb87d;
+            --color-warning-light: rgba(255, 184, 125, 0.15);
+            --color-info: #b0b8bd;
+            --color-info-light: rgba(176, 184, 189, 0.15);
+            --color-bg: #0d1117;
+            --color-surface: #161b22;
+            --color-border: rgba(240, 246, 252, 0.15);
+            --color-text: #e6edf3;
+            --color-text-secondary: #8b949e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--color-bg);
+            color: var(--color-text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-border);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--color-border);
+            color: var(--color-text);
+        }
+
+        .btn-small:hover {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== TIMELINE PAGE ===== */
+        .timeline-header {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--color-text);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            color: var(--color-text-secondary);
+            font-size: 13px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--color-border);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-warning));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(32, 128, 144, 0.3);
+        }
+
+        .day-block {
+            background: var(--color-surface);
+            border-left: 4px solid var(--color-primary);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+            border: 1px solid var(--color-border);
+        }
+
+        .day-block:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateX(4px);
+        }
+
+        .day-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--color-text);
+            margin-bottom: 8px;
+        }
+
+        .day-date {
+            color: var(--color-text-secondary);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .study-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--color-bg);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .study-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--color-primary);
+        }
+
+        .study-item.completed {
+            opacity: 0.6;
+            background: var(--color-primary-light);
+        }
+
+        .study-item.completed label {
+            text-decoration: line-through;
+        }
+
+        .study-item label {
+            cursor: pointer;
+            flex: 1;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .subject-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        .badge-coeff-3 {
+            background: var(--color-danger-light);
+            color: var(--color-danger);
+        }
+
+        .badge-coeff-2 {
+            background: var(--color-warning-light);
+            color: var(--color-warning);
+        }
+
+        .badge-coeff-1 {
+            background: var(--color-info-light);
+            color: var(--color-info);
+        }
+
+        /* ===== CHAPTERS PAGE ===== */
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: var(--color-surface);
+            border-radius: 12px;
+            border: 2px solid;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .module-emoji {
+            font-size: 28px;
+        }
+
+        .module-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .module-progress {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chapter-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--color-bg);
+            border-radius: 6px;
+            border: 1px solid var(--color-border);
+            transition: all 0.2s ease;
+        }
+
+        .chapter-item:hover {
+            background: var(--color-primary-light);
+        }
+
+        .chapter-item input[type="checkbox"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .chapter-item.completed {
+            opacity: 0.6;
+        }
+
+        .chapter-item.completed label {
+            text-decoration: line-through;
+        }
+
+        .chapter-item label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        /* ===== CALENDAR PAGE ===== */
+        .calendar-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .calendar-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .calendar-nav button {
+            padding: 8px 12px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            background: var(--color-surface);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            background: var(--color-bg);
+        }
+
+        .calendar-day:hover {
+            background: var(--color-primary-light);
+            border-color: var(--color-primary);
+        }
+
+        .calendar-day.has-tasks::before {
+            content: '●';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            color: var(--color-primary);
+        }
+
+        .calendar-day-date {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .calendar-day-count {
+            font-size: 11px;
+            color: var(--color-text-secondary);
+        }
+
+        /* ===== NOTES/BRAINSTORM PAGE ===== */
+        .notes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .note-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .note-title {
+            font-weight: 600;
+            color: var(--color-text);
+            margin: 0;
+            flex: 1;
+        }
+
+        .note-delete {
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+            transition: color 0.2s ease;
+        }
+
+        .note-delete:hover {
+            color: var(--color-danger);
+        }
+
+        .note-date {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .note-content {
+            flex: 1;
+            color: var(--color-text);
+            font-size: 14px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .note-subject {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--color-border);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--color-text);
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--color-text);
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-family: var(--font-family);
+            font-size: 14px;
+            color: var(--color-text);
+            background: var(--color-bg);
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: var(--color-surface);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            padding: 0;
+        }
+
+        .close-modal:hover {
+            color: var(--color-text);
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .chapters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 5px;
+                padding: 10px;
+            }
+
+            .calendar-day {
+                padding: 4px;
+                font-size: 12px;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 15px;
+            }
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .empty-message-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Date Tasks Popup */
+        .popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .popup-content {
+            background: var(--color-surface);
+            border-radius: 12px;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 15px;
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .popup-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            padding: 0;
+        }
+
+        .popup-close:hover {
+            color: var(--color-text);
+        }
+
+        .popup-tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .popup-task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--color-bg);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .popup-task-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: var(--color-primary);
+        }
+
+        .popup-task-content {
+            flex: 1;
+        }
+
+        .popup-task-desc {
+            font-weight: 500;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .popup-task-meta {
+            font-size: 12px;
+            color: var(--color-text-secondary);
+            display: flex;
+            gap: 10px;
+        }
+
+        .popup-task-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .task-btn-edit {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-btn-edit:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .task-btn-delete {
+            background: var(--color-danger);
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-btn-delete:hover {
+            background: #9d0b22;
+        }
+
+        .popup-empty {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--color-text-secondary);
+        }
+
+        .day-controls {
+            display: flex;
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .day-control-btn {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid var(--color-border);
+            background: var(--color-bg);
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-text-secondary);
+        }
+
+        .day-control-btn:hover {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .day-off-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: var(--color-warning-light);
+            color: var(--color-warning);
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .day-block.day-off {
+            opacity: 0.7;
+            background: linear-gradient(135deg, var(--color-bg) 0%, var(--color-warning-light) 100%);
+        }
+
+        .calendar-day.day-off {
+            opacity: 0.6;
+            background: linear-gradient(135deg, var(--color-bg), var(--color-warning-light));
+        }
+
+        .calendar-day.day-off::before {
+            content: 'OFF';
+            position: absolute;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--color-warning);
+            top: 1px;
+            left: 1px;
+        }
+
+        .timeline-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .day-counter {
+            background: var(--color-primary-light);
+            color: var(--color-primary);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .day-counter span {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .day-counter .total {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .day-counter .active {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .auto-save-indicator {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--color-primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s;
+            z-index: 999;
+        }
+
+        .auto-save-indicator.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-title">🎓 ISIL Exam Planner (Sem 5-6)</div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchPage('timeline')">📅 Timeline</button>
+            <button class="nav-tab" onclick="switchPage('chapters')">📖 Chapters</button>
+            <button class="nav-tab" onclick="switchPage('calendar')">🗓️ Calendar</button>
+            <button class="nav-tab" onclick="switchPage('notes')">📝 Notes</button>
+        </div>
+        <div class="navbar-actions">
+            <button class="btn-small" onclick="exportData()">💾 Backup</button>
+            <button class="btn-small" onclick="triggerImport()">📂 Restore</button>
+            <input type="file" id="importFile" style="display: none;" onchange="importData(this)">
+            <button class="btn-small" onclick="openAddNoteModal()">+ Note</button>
+            <button class="btn-small" onclick="toggleTheme()" id="themeToggle">🌙 Dark</button>
+        </div>
+    </nav>
+
+    <div class="auto-save-indicator" id="autoSaveIndicator">✓ Auto-saved</div>
+
+    <div class="main-content">
+        <!-- TIMELINE PAGE -->
+        <div id="timeline" class="page active">
+            <h2 class="timeline-header">📅 Study Timeline - ISIL Sem 5 & 6</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Days Remaining</div>
+                    <div class="stat-value" id="daysRemaining">15</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Tasks</div>
+                    <div class="stat-value" id="totalTasks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value" id="completedTasks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Completion Rate</div>
+                    <div class="stat-value" id="completionRate">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="overallProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="timeline-controls">
+                <div class="day-counter">
+                    <div>📊</div>
+                    <span>
+                        <div class="total">Total Days: <span id="totalDaysCount">15</span></div>
+                        <div class="active">Study Days: <span id="activeDaysCount">15</span></div>
+                    </span>
+                </div>
+                <button class="btn btn-primary" onclick="openAddTaskModal()">+ Add Custom Task</button>
+                <button class="btn btn-primary" onclick="autoGeneratePlan()">⚡ Auto-Generate Plan</button>
+                <button class="btn btn-primary" onclick="downloadPlan()">⬇️ Download Plan</button>
+                <button class="btn btn-primary" style="background: var(--color-warning);" onclick="openAddDayModal()">+ Add Day</button>
+            </div>
+
+            <div id="timeline-list"></div>
+        </div>
+
+        <!-- CHAPTERS PAGE -->
+        <div id="chapters" class="page">
+            <h2 class="timeline-header">📖 Chapter Progress (ISIL Sem 5 & 6)</h2>
+            <div class="chapters-grid" id="chapters-grid"></div>
+        </div>
+
+        <!-- CALENDAR PAGE -->
+        <div id="calendar" class="page">
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h2 class="calendar-title">🗓️ Exam Schedule Calendar</h2>
+                    <div class="calendar-nav">
+                        <button onclick="previousMonth()">← Prev</button>
+                        <button onclick="nextMonth()">Next →</button>
+                    </div>
+                </div>
+                <div id="calendar-view"></div>
+            </div>
+        </div>
+
+        <!-- NOTES PAGE -->
+        <div id="notes" class="page">
+            <div class="notes-header">
+                <h2 style="margin: 0; font-size: 24px; font-weight: 600;">📝 Brainstorm & Notes</h2>
+            </div>
+            <div class="notes-grid" id="notes-grid"></div>
+        </div>
+    </div>
+
+    <!-- Modal for adding task -->
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAddTaskModal()">&times;</button>
+            <div class="modal-title">Add Custom Task</div>
+            <div class="form-group">
+                <label class="form-label">Task Description</label>
+                <input type="text" class="form-input" id="taskDescription" placeholder="e.g., Review Compilation Chapter 3">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Subject</label>
+                <select class="form-select" id="taskSubject">
+                    <option value="">Choose a subject...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Day</label>
+                <select class="form-select" id="taskDay"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estimated Duration (minutes)</label>
+                <input type="number" class="form-input" id="taskDuration" placeholder="60" min="15" max="480">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="background: var(--color-border); color: var(--color-text);" onclick="closeAddTaskModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addCustomTask()">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding note -->
+    <div class="modal" id="addNoteModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAddNoteModal()">&times;</button>
+            <div class="modal-title">Add Note</div>
+            <div class="form-group">
+                <label class="form-label">Note Title</label>
+                <input type="text" class="form-input" id="noteTitle" placeholder="Important concept...">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Note Content</label>
+                <textarea class="form-textarea" id="noteContent" placeholder="Write your note here..."></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Related Subject (Optional)</label>
+                <select class="form-select" id="noteSubject">
+                    <option value="">Choose a subject...</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="background: var(--color-border); color: var(--color-text);" onclick="closeAddNoteModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addNote()">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing task -->
+    <div class="modal" id="editTaskModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeEditTaskModal()">&times;</button>
+            <div class="modal-title">Edit Task</div>
+            <div class="form-group">
+                <label class="form-label">Task Description</label>
+                <input type="text" class="form-input" id="editTaskDescription" placeholder="e.g., Review Compilation Chapter 3">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Subject</label>
+                <select class="form-select" id="editTaskSubject">
+                    <option value="">Choose a subject...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Select Day</label>
+                <select class="form-select" id="editTaskDay"></select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Estimated Duration (minutes)</label>
+                <input type="number" class="form-input" id="editTaskDuration" placeholder="60" min="15" max="480">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="background: var(--color-border); color: var(--color-text);" onclick="closeEditTaskModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEditedTask()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for adding day -->
+    <div class="modal" id="addDayModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAddDayModal()">&times;</button>
+            <div class="modal-title">Add Study Day</div>
+            <div class="form-group">
+                <label class="form-label">Select Date</label>
+                <input type="date" class="form-input" id="newDayDate">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" style="background: var(--color-border); color: var(--color-text);" onclick="closeAddDayModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="addNewDay()">Add Day</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup for date tasks -->
+    <div class="popup-overlay" id="dateTasksPopup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <div class="popup-title" id="popupTitle">Tasks</div>
+                <button class="popup-close" onclick="closeDateTasksPopup()">&times;</button>
+            </div>
+            <div id="popupTasksList"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA STRUCTURE & INITIALIZATION =====
+        const subjects = [
+            // SEMESTER 5 (ISIL) - ONLY
+            { name: "Système d'information distribué", emoji: "🌐", coefficient: 4, color: "#c0392b" },
+            { name: "Génie Logiciel", emoji: "⚙️", coefficient: 4, color: "#27ae60" },
+            { name: "Système d'aide à la décision", emoji: "📊", coefficient: 2, color: "#d35400" },
+            { name: "Interface Homme Machine", emoji: "🖥️", coefficient: 2, color: "#2980b9" },
+            { name: "Administration des Systèmes", emoji: "🛡️", coefficient: 2, color: "#8e44ad" },
+            { name: "Prog. Avancée pour le Web", emoji: "🕸️", coefficient: 2, color: "#16a085" },
+            { name: "Economie numérique", emoji: "📈", coefficient: 1, color: "#f1c40f" }
+        ];
+
+        function getLocalDateString(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        const chapters = {
+            "Système d'information distribué": [
+                "Introduction aux Systèmes Distribués", "Communication Inter-Processus", "RMI & CORBA",
+                "Web Services (SOAP/REST)", "Architectures Orientées Services", "Cloud Computing & Virtualisation"
+            ],
+            "Génie Logiciel": [
+                "Cycle de Vie du Logiciel", "Analyse des Besoins (UML)", "Diagrammes de Classes & Séquences",
+                "Design Patterns (GoF)", "Tests Unitaires & Validation", "Maintenance & Évolution"
+            ],
+            "Système d'aide à la décision": [
+                "Fondamentaux de la Décision", "Entrepôts de Données (Data Warehouse)", "Data Mining Basics",
+                "Arbres de Décision", "Systèmes Experts", "Analyse Multicritère"
+            ],
+            "Interface Homme Machine": [
+                "Psychologie Cognitive & Perception", "Principes de Design (Schneiderman)", "Conception Centrée Utilisateur",
+                "Prototypage & Maquettes", "Évaluation de l'Usabilité", "Accessibilité Web"
+            ],
+            "Administration des Systèmes": [
+                "Installation & Configuration Linux", "Gestion des Utilisateurs & Droits", "Shell Scripting (Bash)",
+                "Gestion des Processus & Disques", "Services Réseau (DNS, DHCP)", "Sauvegarde & Restauration"
+            ],
+            "Prog. Avancée pour le Web": [
+                "Architecture Client-Serveur", "Frameworks Backend (Node/Laravel)", "APIs RESTful",
+                "Frameworks Frontend (React/Vue)", "Sécurité Web (XSS, CSRF)", "Déploiement Web"
+            ],
+            "Economie numérique": [
+                "Modèles Économiques du Web", "Stratégies Digitales", "Startups & Innovation",
+                "Propriété Intellectuelle", "Veille Stratégique & E-Réputation", "Marketing Digital"
+            ]
+        };
+
+        // startDate and endDate are calculated dynamically based on timeline duration
+        // Original dates: 2025-12-20 to 2026-01-04 (15 days)
+
+        let tasks = JSON.parse(localStorage.getItem('examTasks')) || {};
+        let chapters_progress = JSON.parse(localStorage.getItem('chaptersProgress')) || {};
+        let notes = JSON.parse(localStorage.getItem('examNotes')) || [];
+        let daysOff = JSON.parse(localStorage.getItem('daysOff')) || {};
+        let currentMonth = null; // Will be initialized from timeline start date
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        let editingTaskDate = null;
+        let editingTaskIndex = null;
+        let autoSaveTimeout = null;
+
+        const baseStartDate = new Date(2025, 11, 20);
+        const baseDuration = 15; // Originally 15 days
+
+        function getStartDate() {
+            return baseStartDate;
+        }
+
+        function getEndDate() {
+            const start = new Date(baseStartDate);
+            const timeline = JSON.parse(localStorage.getItem('timelineDuration')) || baseDuration;
+            start.setDate(start.getDate() + timeline - 1);
+            return start;
+        }
+
+        function getTimelineDuration() {
+            return JSON.parse(localStorage.getItem('timelineDuration')) || baseDuration;
+        }
+
+        function initializeData() {
+            applyTheme();
+            // Initialize calendar month to timeline start date
+            currentMonth = new Date(getStartDate());
+            
+            // Initialize chapters progress
+            subjects.forEach(subject => {
+                if (!chapters_progress[subject.name]) {
+                    chapters_progress[subject.name] = {};
+                    chapters[subject.name].forEach(chapter => {
+                        chapters_progress[subject.name][chapter] = false;
+                    });
+                }
+            });
+            saveChaptersProgress();
+
+            populateSubjectSelects();
+            initializeDays();
+            generateTimeline();
+            generateChapters();
+            generateCalendar();
+            generateNotes();
+            updateStats();
+            updateRemoveDayButton();
+        }
+
+        function populateSubjectSelects() {
+            const selects = ['taskSubject', 'editTaskSubject', 'noteSubject'];
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                if (select) {
+                    // Clear existing options except the first one
+                    const firstOption = select.querySelector('option');
+                    select.innerHTML = firstOption?.outerHTML || '<option value="">Choose a subject...</option>';
+                    // Add subject options
+                    subjects.forEach(subject => {
+                        const option = document.createElement('option');
+                        option.value = subject.name;
+                        option.textContent = subject.name;
+                        select.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        function initializeDays() {
+            populateDaySelects(document.getElementById('taskDay'));
+            populateDaySelects(document.getElementById('editTaskDay'));
+        }
+
+        function populateDaySelects(daySelect) {
+            daySelect.innerHTML = '<option value="">Choose a day...</option>';
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+            let current = new Date(startDate);
+            let dayCount = 0;
+
+            while (current <= endDate) {
+                dayCount++;
+                const dateStr = getLocalDateString(current);
+                const option = document.createElement('option');
+                option.value = dateStr;
+                option.textContent = `Day ${dayCount} - ${current.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+                daySelect.appendChild(option);
+
+                current.setDate(current.getDate() + 1);
+            }
+        }
+
+        // ===== THEME MANAGEMENT =====
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            const themeBtn = document.getElementById('themeToggle');
+            if (currentTheme === 'dark') {
+                themeBtn.textContent = '☀️ Light';
+            } else {
+                themeBtn.textContent = '🌙 Dark';
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('theme', currentTheme);
+            applyTheme();
+        }
+
+        // ===== PAGE NAVIGATION =====
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // ===== TIMELINE PAGE =====
+        function generateTimeline() {
+            const timeline = document.getElementById('timeline-list');
+            timeline.innerHTML = '';
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+            let current = new Date(startDate);
+            let dayCount = 0;
+            const totalDuration = getTimelineDuration();
+            
+            // Calculate active study days (excluding off-days)
+            const offDayCount = Object.keys(daysOff).length;
+            const activeDays = Math.max(0, totalDuration - offDayCount);
+            document.getElementById('totalDaysCount').textContent = totalDuration;
+            document.getElementById('activeDaysCount').textContent = activeDays;
+
+            while (current <= endDate) {
+                dayCount++;
+                const dateStr = getLocalDateString(current);
+                const isLastDay = dayCount === totalDuration;
+                
+                const dayBlock = document.createElement('div');
+                dayBlock.className = 'day-block' + (daysOff[dateStr] ? ' day-off' : '');
+                
+                const dayTitle = document.createElement('div');
+                dayTitle.className = 'day-title';
+                dayTitle.textContent = `Day ${dayCount}`;
+                if (daysOff[dateStr]) {
+                    const badge = document.createElement('span');
+                    badge.className = 'day-off-badge';
+                    badge.textContent = '🏖️ DAY OFF';
+                    dayTitle.appendChild(badge);
+                }
+                
+                const dayDate = document.createElement('div');
+                dayDate.className = 'day-date';
+                dayDate.textContent = current.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+                
+                dayBlock.appendChild(dayTitle);
+                dayBlock.appendChild(dayDate);
+
+                const dayTasks = tasks[dateStr] || [];
+                if (dayTasks.length === 0 && !daysOff[dateStr]) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.style.color = 'var(--color-text-secondary)';
+                    emptyMsg.style.fontSize = '13px';
+                    emptyMsg.style.marginTop = '10px';
+                    emptyMsg.textContent = 'No tasks scheduled';
+                    dayBlock.appendChild(emptyMsg);
+                } else if (!daysOff[dateStr]) {
+                    dayTasks.forEach((task, index) => {
+                        const studyItem = document.createElement('div');
+                        studyItem.className = 'study-item' + (task.completed ? ' completed' : '');
+                        
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.checked = task.completed || false;
+                        checkbox.onchange = () => toggleTask(dateStr, index);
+                        
+                        const label = document.createElement('label');
+                        const subjectBadge = document.createElement('span');
+                        subjectBadge.className = `subject-badge badge-coeff-${task.coefficient}`;
+                        subjectBadge.textContent = `C${task.coefficient}`;
+                        
+                        label.appendChild(subjectBadge);
+                        label.innerHTML += ` ${task.description}`;
+                        
+                        const editBtn = document.createElement('button');
+                        editBtn.textContent = '✏️';
+                        editBtn.style.background = 'none';
+                        editBtn.style.border = 'none';
+                        editBtn.style.cursor = 'pointer';
+                        editBtn.style.fontSize = '14px';
+                        editBtn.style.marginLeft = '8px';
+                        editBtn.onclick = (e) => { e.stopPropagation(); openEditTaskModal(dateStr, index, task); };
+                        
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.textContent = '🗑️';
+                        deleteBtn.style.background = 'none';
+                        deleteBtn.style.border = 'none';
+                        deleteBtn.style.cursor = 'pointer';
+                        deleteBtn.style.fontSize = '14px';
+                        deleteBtn.style.marginLeft = '4px';
+                        deleteBtn.onclick = (e) => { e.stopPropagation(); deleteTask(dateStr, index); };
+                        
+                        studyItem.appendChild(checkbox);
+                        studyItem.appendChild(label);
+                        studyItem.appendChild(editBtn);
+                        studyItem.appendChild(deleteBtn);
+                        dayBlock.appendChild(studyItem);
+                    });
+                } else {
+                    const offMsg = document.createElement('div');
+                    offMsg.style.color = 'var(--color-warning)';
+                    offMsg.style.fontSize = '14px';
+                    offMsg.style.marginTop = '10px';
+                    offMsg.style.fontWeight = '600';
+                    offMsg.textContent = 'Rest and recharge! 🏖️';
+                    dayBlock.appendChild(offMsg);
+                }
+
+                const controls = document.createElement('div');
+                controls.className = 'day-controls';
+                
+                const offBtn = document.createElement('button');
+                offBtn.className = 'day-control-btn';
+                offBtn.textContent = daysOff[dateStr] ? '✓ Day Off' : '🏖️ Mark Off';
+                offBtn.onclick = () => toggleDayOff(dateStr);
+                controls.appendChild(offBtn);
+
+                if (isLastDay && totalDuration > 1) {
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'day-control-btn';
+                    removeBtn.style.background = 'var(--color-danger)';
+                    removeBtn.style.color = 'white';
+                    removeBtn.textContent = '- Remove';
+                    removeBtn.onclick = () => removeRevisionDay();
+                    controls.appendChild(removeBtn);
+                }
+
+                dayBlock.appendChild(controls);
+                timeline.appendChild(dayBlock);
+                current.setDate(current.getDate() + 1);
+            }
+        }
+
+        function toggleTask(dateStr, index) {
+            tasks[dateStr][index].completed = !tasks[dateStr][index].completed;
+            autoSave();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+        }
+
+        function deleteTask(dateStr, index) {
+            if (confirm('Delete this task?')) {
+                tasks[dateStr].splice(index, 1);
+                if (tasks[dateStr].length === 0) {
+                    delete tasks[dateStr];
+                }
+                autoSave();
+                generateTimeline();
+                generateCalendar();
+                updateStats();
+            }
+        }
+
+        function toggleDayOff(dateStr) {
+            if (!daysOff[dateStr]) {
+                daysOff[dateStr] = true;
+            } else {
+                delete daysOff[dateStr];
+            }
+            autoSave();
+            generateTimeline();
+            generateCalendar();
+            updateDayCounter();
+        }
+
+        function updateDayCounter() {
+            const totalDuration = getTimelineDuration();
+            const offDayCount = Object.keys(daysOff).length;
+            const activeDays = Math.max(0, totalDuration - offDayCount);
+            document.getElementById('totalDaysCount').textContent = totalDuration;
+            document.getElementById('activeDaysCount').textContent = activeDays;
+        }
+
+        function openEditTaskModal(dateStr, index, task) {
+            editingTaskDate = dateStr;
+            editingTaskIndex = index;
+            document.getElementById('editTaskDescription').value = task.description;
+            document.getElementById('editTaskSubject').value = task.subject;
+            document.getElementById('editTaskDay').value = dateStr;
+            document.getElementById('editTaskDuration').value = task.duration;
+            document.getElementById('editTaskModal').classList.add('active');
+
+            // Repopulate day select in edit modal
+            populateDaySelects(document.getElementById('editTaskDay'));
+            document.getElementById('editTaskDay').value = dateStr;
+        }
+
+        function closeEditTaskModal() {
+            document.getElementById('editTaskModal').classList.remove('active');
+            editingTaskDate = null;
+            editingTaskIndex = null;
+        }
+
+        function saveEditedTask() {
+            const description = document.getElementById('editTaskDescription').value;
+            const subject = document.getElementById('editTaskSubject').value;
+            const newDay = document.getElementById('editTaskDay').value;
+            const duration = document.getElementById('editTaskDuration').value;
+
+            if (!description || !subject || !newDay) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const task = tasks[editingTaskDate][editingTaskIndex];
+            task.description = description;
+            task.subject = subject;
+            task.duration = duration || 60;
+            const subjectData = subjects.find(s => s.name === subject);
+            task.coefficient = subjectData.coefficient;
+
+            if (newDay !== editingTaskDate) {
+                tasks[editingTaskDate].splice(editingTaskIndex, 1);
+                if (tasks[editingTaskDate].length === 0) {
+                    delete tasks[editingTaskDate];
+                }
+                if (!tasks[newDay]) {
+                    tasks[newDay] = [];
+                }
+                tasks[newDay].push(task);
+            }
+
+            autoSave();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+            closeEditTaskModal();
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('addTaskModal').classList.add('active');
+        }
+
+        function closeAddTaskModal() {
+            document.getElementById('addTaskModal').classList.remove('active');
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskSubject').value = '';
+            document.getElementById('taskDay').value = '';
+            document.getElementById('taskDuration').value = '';
+        }
+
+        function addCustomTask() {
+            const description = document.getElementById('taskDescription').value;
+            const subject = document.getElementById('taskSubject').value;
+            const day = document.getElementById('taskDay').value;
+            const duration = document.getElementById('taskDuration').value;
+
+            if (!description || !subject || !day) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (!tasks[day]) {
+                tasks[day] = [];
+            }
+
+            const subjectData = subjects.find(s => s.name === subject);
+            tasks[day].push({
+                description: description,
+                subject: subject,
+                coefficient: subjectData.coefficient,
+                duration: duration || 60,
+                completed: false
+            });
+
+            autoSave();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+            closeAddTaskModal();
+        }
+
+        function autoGeneratePlan() {
+            if (Object.keys(tasks).length > 0) {
+                if (!confirm('This will replace your current plan. Continue?')) return;
+            }
+
+            tasks = {};
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+            let current = new Date(startDate);
+            const dayCount = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+
+            // Simple round-robin scheduling for ISIL Semester 5 subjects only
+            let dayIndex = 0;
+            let subjectIndex = 0;
+
+            while (current <= endDate && dayIndex < dayCount) {
+                const dateStr = getLocalDateString(current);
+                tasks[dateStr] = [];
+
+                // Add 2 major tasks per day
+                for(let i=0; i<2; i++) {
+                    const subject = subjects[subjectIndex % subjects.length];
+                    const chapList = chapters[subject.name] || ["General Review"];
+                    const chapter = chapList[dayIndex % chapList.length];
+                    
+                    tasks[dateStr].push({
+                        description: `Study ${subject.name}: ${chapter}`,
+                        subject: subject.name,
+                        coefficient: subject.coefficient,
+                        duration: 90,
+                        completed: false
+                    });
+                    subjectIndex++;
+                }
+                
+                // Add 1 minor task
+                const minorSubj = subjects[(subjectIndex + 5) % subjects.length];
+                tasks[dateStr].push({
+                    description: `Quick Review: ${minorSubj.name}`,
+                    subject: minorSubj.name,
+                    coefficient: minorSubj.coefficient,
+                    duration: 45,
+                    completed: false
+                });
+
+                current.setDate(current.getDate() + 1);
+                dayIndex++;
+            }
+
+            autoSave();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+            alert('Study plan auto-generated for ISIL Semester 5!');
+        }
+
+        function openAddDayModal() {
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+            
+            const minDate = new Date(startDate);
+            minDate.setDate(minDate.getDate() - 7);
+            const maxDate = new Date(endDate);
+            maxDate.setDate(maxDate.getDate() + 30);
+
+            const dateInput = document.getElementById('newDayDate');
+            dateInput.min = getLocalDateString(minDate);
+            dateInput.max = getLocalDateString(maxDate);
+            dateInput.value = getLocalDateString(new Date(endDate));
+
+            document.getElementById('addDayModal').classList.add('active');
+        }
+
+        function closeAddDayModal() {
+            document.getElementById('addDayModal').classList.remove('active');
+        }
+
+        function addNewDay() {
+            const newDateStr = document.getElementById('newDayDate').value;
+            if (!newDateStr) {
+                alert('Please select a date');
+                return;
+            }
+
+            const newDate = new Date(newDateStr);
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+
+            if (newDate < startDate) {
+                alert('Date cannot be before the timeline start date');
+                return;
+            }
+
+            if (newDate <= endDate) {
+                alert('This date already exists in your timeline. Please choose a different date.');
+                return;
+            }
+
+            let currentDuration = getTimelineDuration();
+            currentDuration++;
+            localStorage.setItem('timelineDuration', JSON.stringify(currentDuration));
+            
+            autoSave();
+            initializeDays();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+            closeAddDayModal();
+            showAutoSave();
+        }
+
+        function removeRevisionDay() {
+            let currentDuration = getTimelineDuration();
+            if (currentDuration <= 1) {
+                alert('You must have at least 1 day in your timeline!');
+                return;
+            }
+
+            const endDate = getEndDate();
+            const dateStr = getLocalDateString(endDate);
+
+            if (tasks[dateStr] && tasks[dateStr].length > 0) {
+                const taskCount = tasks[dateStr].length;
+                if (!confirm(`This day has ${taskCount} task(s). They will be deleted. Continue?`)) {
+                    return;
+                }
+                delete tasks[dateStr];
+                autoSave();
+            }
+
+            if (daysOff[dateStr]) {
+                delete daysOff[dateStr];
+                saveDaysOff();
+            }
+
+            currentDuration--;
+            localStorage.setItem('timelineDuration', JSON.stringify(currentDuration));
+            autoSave();
+            initializeDays();
+            generateTimeline();
+            generateCalendar();
+            updateStats();
+            showAutoSave();
+        }
+
+        // ===== CHAPTERS PAGE =====
+        function generateChapters() {
+            const grid = document.getElementById('chapters-grid');
+            grid.innerHTML = '';
+
+            subjects.forEach(subject => {
+                const card = document.createElement('div');
+                card.className = 'module-card';
+                card.style.borderColor = subject.color;
+                card.style.background = subject.color + '08';
+
+                const chapList = chapters[subject.name];
+                const completed = Object.values(chapters_progress[subject.name] || {}).filter(c => c).length;
+                const total = chapList.length;
+
+                card.innerHTML = `
+                    <div class="module-header">
+                        <div class="module-emoji">${subject.emoji}</div>
+                        <div>
+                            <h3 class="module-title">${subject.name}</h3>
+                            <p class="module-progress">${completed}/${total} chapters completed</p>
+                        </div>
+                    </div>
+                    <div class="progress-bar" style="margin-bottom: 15px;">
+                        <div class="progress-fill" style="width: ${total > 0 ? (completed/total)*100 : 0}%; background: ${subject.color};"></div>
+                    </div>
+                    <div class="chapter-list" id="chapters-${subject.name}"></div>
+                `;
+
+                grid.appendChild(card);
+
+                const chapterList = document.getElementById(`chapters-${subject.name}`);
+                chapList.forEach(chapter => {
+                    const isCompleted = chapters_progress[subject.name][chapter] || false;
+                    const item = document.createElement('div');
+                    item.className = 'chapter-item' + (isCompleted ? ' completed' : '');
+                    item.innerHTML = `
+                        <input type="checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleChapter('${subject.name}', '${chapter}')">
+                        <label>${chapter}</label>
+                    `;
+                    chapterList.appendChild(item);
+                });
+            });
+        }
+
+        function toggleChapter(subject, chapter) {
+            chapters_progress[subject][chapter] = !chapters_progress[subject][chapter];
+            autoSave();
+            generateChapters();
+        }
+
+        // ===== CALENDAR PAGE =====
+        function generateCalendar() {
+            const view = document.getElementById('calendar-view');
+            const year = currentMonth.getFullYear();
+            const month = currentMonth.getMonth();
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            let html = `<div style="margin-bottom: 20px;">
+                <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">${monthNames[month]} ${year}</h3>
+            </div>`;
+            
+            html += '<div class="calendar-grid">';
+
+            dayNames.forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                html += '<div class="calendar-day" style="background: var(--color-bg); border: none;"></div>';
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dayTasks = tasks[dateStr] || [];
+                const completedTasks = dayTasks.filter(t => t.completed).length;
+                
+                let classStr = 'calendar-day';
+                if (dayTasks.length > 0) classStr += ' has-tasks';
+                if (daysOff[dateStr]) classStr += ' day-off';
+
+                html += `<div class="${classStr}" onclick="openDateTasksPopup('${dateStr}')">
+                    <div class="calendar-day-date">${day}</div>
+                    ${dayTasks.length > 0 && !daysOff[dateStr] ? `<div class="calendar-day-count">${completedTasks}/${dayTasks.length}</div>` : ''}
+                </div>`;
+            }
+
+            html += '</div>';
+            view.innerHTML = html;
+
+            // Add click listeners for tasks
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                if (day.className.includes('has-tasks') || day.className.includes('day-off')) {
+                    day.style.cursor = 'pointer';
+                }
+            });
+        }
+
+        function openDateTasksPopup(dateStr) {
+            if (daysOff[dateStr]) {
+                return;
+            }
+
+            const dayTasks = tasks[dateStr] || [];
+            const date = new Date(dateStr);
+            document.getElementById('popupTitle').textContent = date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+            const tasksList = document.getElementById('popupTasksList');
+            if (dayTasks.length === 0) {
+                tasksList.innerHTML = '<div class="popup-empty">No tasks for this day</div>';
+            } else {
+                let html = '<div class="popup-tasks">';
+                dayTasks.forEach((task, index) => {
+                    const isCompleted = task.completed ? 'checked' : '';
+                    html += `
+                        <div class="popup-task-item">
+                            <input type="checkbox" ${isCompleted} onchange="toggleTask('${dateStr}', ${index})">
+                            <div class="popup-task-content">
+                                <div class="popup-task-desc" style="${task.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${task.description}</div>
+                                <div class="popup-task-meta">
+                                    <span>⏱️ ${task.duration} min</span>
+                                    <span>📚 ${task.subject}</span>
+                                    <span>C${task.coefficient}</span>
+                                </div>
+                            </div>
+                            <div class="popup-task-actions">
+                                <button class="task-btn-edit" onclick="openEditTaskModal('${dateStr}', ${index}, tasks['${dateStr}'][${index}])">Edit</button>
+                                <button class="task-btn-delete" onclick="deleteTask('${dateStr}', ${index}); closeDateTasksPopup();">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                tasksList.innerHTML = html;
+            }
+
+            document.getElementById('dateTasksPopup').classList.add('active');
+        }
+
+        function closeDateTasksPopup() {
+            document.getElementById('dateTasksPopup').classList.remove('active');
+            generateCalendar();
+        }
+
+        function previousMonth() {
+            const startDate = getStartDate();
+            const minMonth = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+            const prevMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+            
+            if (prevMonth >= minMonth) {
+                currentMonth = prevMonth;
+                generateCalendar();
+            }
+        }
+
+        function nextMonth() {
+            currentMonth.setMonth(currentMonth.getMonth() + 1);
+            generateCalendar();
+        }
+
+        // ===== NOTES PAGE =====
+        function generateNotes() {
+            const grid = document.getElementById('notes-grid');
+            if (notes.length === 0) {
+                grid.innerHTML = `<div class="empty-message" style="grid-column: 1/-1;">
+                    <div class="empty-message-icon">📝</div>
+                    <p>No notes yet. Click "+ Note" to create one!</p>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            notes.forEach((note, index) => {
+                const card = document.createElement('div');
+                card.className = 'note-card';
+                if (note.subject) {
+                    const subj = subjects.find(s => s.name === note.subject);
+                    card.style.borderLeftColor = subj.color;
+                    card.style.borderLeftWidth = '4px';
+                }
+
+                card.innerHTML = `
+                    <div class="note-header">
+                        <h3 class="note-title">${note.title}</h3>
+                        <button class="note-delete" onclick="deleteNote(${index})">×</button>
+                    </div>
+                    <div class="note-date">${new Date(note.date).toLocaleDateString()}</div>
+                    <div class="note-content">${note.content}</div>
+                    ${note.subject ? `<div class="note-subject">${note.subject}</div>` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openAddNoteModal() {
+            document.getElementById('addNoteModal').classList.add('active');
+        }
+
+        function closeAddNoteModal() {
+            document.getElementById('addNoteModal').classList.remove('active');
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteContent').value = '';
+            document.getElementById('noteSubject').value = '';
+        }
+
+        function addNote() {
+            const title = document.getElementById('noteTitle').value;
+            const content = document.getElementById('noteContent').value;
+            const subject = document.getElementById('noteSubject').value;
+
+            if (!title || !content) {
+                alert('Please fill in title and content');
+                return;
+            }
+
+            notes.push({
+                title: title,
+                content: content,
+                subject: subject || null,
+                date: new Date().toISOString()
+            });
+
+            autoSave();
+            generateNotes();
+            closeAddNoteModal();
+        }
+
+        function deleteNote(index) {
+            if (confirm('Delete this note?')) {
+                notes.splice(index, 1);
+                autoSave();
+                generateNotes();
+            }
+        }
+
+        // ===== STATS & UTILITIES =====
+        function updateStats() {
+            const allTasks = Object.values(tasks).flat();
+            const totalTasks = allTasks.length;
+            const completedTasks = allTasks.filter(t => t.completed).length;
+            const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('completionRate').textContent = completionRate + '%';
+            document.getElementById('overallProgress').style.width = completionRate + '%';
+
+            const today = new Date();
+            const endDate = getEndDate();
+            const daysRemaining = Math.max(0, Math.ceil((endDate - today) / (1000 * 60 * 60 * 24)) + 1);
+            document.getElementById('daysRemaining').textContent = daysRemaining;
+        }
+
+        function downloadPlan() {
+            const startDate = getStartDate();
+            const endDate = getEndDate();
+            let content = 'EXAM PREP PLAN - Study Timeline\n';
+            content += `${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}\n`;
+            content += '====================================\n\n';
+
+            let current = new Date(startDate);
+            let dayCount = 0;
+
+            while (current <= endDate) {
+                dayCount++;
+                const dateStr = getLocalDateString(current);
+                content += `Day ${dayCount} - ${current.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}\n`;
+
+                if (daysOff[dateStr]) {
+                    content += '  🏖️ DAY OFF - Rest and recharge!\n';
+                } else {
+                    const dayTasks = tasks[dateStr] || [];
+                    if (dayTasks.length === 0) {
+                        content += '  • No tasks scheduled\n';
+                    } else {
+                        dayTasks.forEach(task => {
+                            const status = task.completed ? '[✓]' : '[ ]';
+                            content += `  ${status} ${task.description} (${task.duration} min) - C${task.coefficient}\n`;
+                        });
+                    }
+                }
+                content += '\n';
+
+                current.setDate(current.getDate() + 1);
+            }
+
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(content));
+            element.setAttribute('download', 'exam-prep-plan.txt');
+            element.style.display = 'none';
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+
+        // ===== EXPORT / IMPORT FUNCTIONALITY =====
+        function exportData() {
+            const data = {
+                tasks: tasks,
+                chapters: chapters_progress,
+                notes: notes,
+                daysOff: daysOff,
+                timelineDuration: getTimelineDuration(),
+                theme: currentTheme,
+                exportDate: new Date().toISOString()
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `planner-backup-${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function triggerImport() {
+            document.getElementById('importFile').click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (confirm('This will overwrite your current data. Are you sure?')) {
+                        if(data.tasks) tasks = data.tasks;
+                        if(data.chapters) chapters_progress = data.chapters;
+                        if(data.notes) notes = data.notes;
+                        if(data.daysOff) daysOff = data.daysOff;
+                        if(data.timelineDuration) localStorage.setItem('timelineDuration', data.timelineDuration);
+                        if(data.theme) {
+                            currentTheme = data.theme;
+                            localStorage.setItem('theme', currentTheme);
+                        }
+                        
+                        autoSave();
+                        initializeData();
+                        alert('Data restored successfully!');
+                    }
+                } catch (err) {
+                    alert('Error reading file: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+            input.value = ''; // Reset
+        }
+
+        // ===== STORAGE & AUTO-SAVE =====
+        function saveTasks() {
+            localStorage.setItem('examTasks', JSON.stringify(tasks));
+        }
+
+        function saveChaptersProgress() {
+            localStorage.setItem('chaptersProgress', JSON.stringify(chapters_progress));
+        }
+
+        function saveNotes() {
+            localStorage.setItem('examNotes', JSON.stringify(notes));
+        }
+
+        function saveDaysOff() {
+            localStorage.setItem('daysOff', JSON.stringify(daysOff));
+        }
+
+        function autoSave() {
+            saveTasks();
+            saveChaptersProgress();
+            saveNotes();
+            saveDaysOff();
+            showAutoSave();
+        }
+
+        function showAutoSave() {
+            const indicator = document.getElementById('autoSaveIndicator');
+            indicator.classList.add('show');
+            
+            clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initializeData);
+    </script>
+</body>
+</html>
